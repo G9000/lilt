@@ -14,13 +14,14 @@ mod store;
 #[cfg(test)]
 mod test_support;
 mod util;
+mod web;
 
 use anyhow::Result;
 use axum::{Router, middleware};
 use rmcp::transport::streamable_http_server::{
     StreamableHttpServerConfig, StreamableHttpService, session::local::LocalSessionManager,
 };
-use tower_http::services::{ServeDir, ServeFile};
+use tower_http::services::ServeDir;
 
 #[tokio::main]
 async fn main() -> Result<()> {
@@ -62,8 +63,6 @@ pub fn build_router(app: app::Shared, config: &app::Config) -> Router {
                 .disable_allowed_hosts(),
         );
     let mcp_router = Router::new().nest_service("/mcp", mcp_service);
-    let index = config.web_dir.join("index.html");
-    let static_files = ServeDir::new(&config.web_dir).fallback(ServeFile::new(index));
     // Each course's pictures and example recordings, as `images/<file>` and `audio/<file>` in its
     // Markdown, at /courses/<id>/images and /courses/<id>/audio; the app's course (Practice) also
     // at /texts/images and /texts/audio.
@@ -84,7 +83,7 @@ pub fn build_router(app: app::Shared, config: &app::Config) -> Router {
         }
     }
     router
-        .fallback_service(static_files)
+        .fallback_service(web::router(&config.web_dir))
         .layer(middleware::from_fn_with_state(app, ai::oauth::gate))
 }
 

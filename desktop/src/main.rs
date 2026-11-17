@@ -16,6 +16,7 @@ use tauri::webview::{
 };
 use tauri::{Manager, RunEvent, Url, WebviewUrl, WebviewWindow, WebviewWindowBuilder};
 
+mod navigation;
 mod platform;
 mod storage;
 mod update_lifecycle;
@@ -301,9 +302,7 @@ fn recover_server(app: &tauri::AppHandle) -> Result<(), String> {
         Some(win) => win,
         None => window(app).map_err(|e| e.to_string())?,
     };
-    let url = format!("http://127.0.0.1:{port}/")
-        .parse()
-        .map_err(|e| format!("Invalid local address: {e}"))?;
+    let url = navigation::practice_url(port, &app.package_info().version.to_string());
     win.navigate(url).map_err(|e| e.to_string())
 }
 
@@ -505,7 +504,11 @@ fn main() {
                 );
                 match result {
                     Ok(port) => {
-                        let _ = win.navigate(format!("http://127.0.0.1:{port}/").parse().unwrap());
+                        let url = navigation::practice_url(
+                            port,
+                            &handle.package_info().version.to_string(),
+                        );
+                        let _ = win.navigate(url);
                         tauri::async_runtime::spawn(async move {
                             let _ = updates::check(&handle).await;
                         });

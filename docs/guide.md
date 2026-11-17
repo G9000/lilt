@@ -8,6 +8,10 @@ agent, other devices, settings, development and troubleshooting.
 Lilt uses Tauri for its Mac and Windows desktop windows. Both carry the server, web app,
 courses and Python measuring helper, so using the installed app needs no developer tools.
 
+From 0.1.8, the desktop app opens a versioned entry page and revalidates its interface files
+when loading. An update no longer needs a manual refresh to replace an older cached interface.
+Your room choices and other browser preferences stay in the same profile.
+
 ### Windows
 
 From the repository root, build with PowerShell:

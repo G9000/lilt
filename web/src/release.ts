@@ -10,6 +10,13 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    version: "0.1.8",
+    date: "2026-11-18",
+    items: [
+      { title: "Updates open the new interface", body: "After installing an update, Lilt could keep showing an older interface until you refreshed it by hand. Each desktop release now opens its own entry page, and the interface checks its saved files with the server when it loads. Your room choices and practice stay in place." },
+    ],
+  },
+  {
     version: "0.1.7",
     date: "2026-11-17",
     items: [
